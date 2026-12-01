@@ -1,10 +1,18 @@
-The panel now speaks every language the plugin ships with.
+Files that only hidden content still refers to get a usage state of their own.
+
+### New
+
+- **Hidden** next to used and unused: a file only referred to in hidden
+  blocks, or in fields their `when` hides right now (a block switched from
+  image to video keeps its image), no longer counts as used. The usage
+  filter, the grouping and the statistics show it as its own state
+- Such files can be deleted; the dialog says that hidden blocks or fields
+  still use them
 
 ### Fixed
 
-- All 34 translations are loaded. 1.0.0 brought them along but only
-  registered English and German, so every other panel language fell back
-  to English
+- A file left behind in a hidden field showed as used and could not be
+  deleted
 
 ### Installation
 

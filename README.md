@@ -1,5 +1,10 @@
 # Kirby Explorer
 
+[![Version](https://img.shields.io/packagist/v/kirbydesk/kirby-explorer?label=version)](https://github.com/kirbydesk/kirby-explorer/releases)
+[![Composer installs](https://img.shields.io/packagist/dt/kirbydesk/kirby-explorer?label=composer%20installs)](https://packagist.org/packages/kirbydesk/kirby-explorer/stats)
+[![Zip downloads](https://img.shields.io/github/downloads/kirbydesk/kirby-explorer/total?label=zip%20downloads)](https://github.com/kirbydesk/kirby-explorer/releases)
+[![Kirby](https://img.shields.io/badge/Kirby-5.1%2B-f0c674)](https://getkirby.com)
+
 A Finder-like overview of **files and pages** of a Kirby project, as its own
 panel area.
 

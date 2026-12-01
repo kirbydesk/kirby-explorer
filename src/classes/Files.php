@@ -41,7 +41,7 @@ final class Files
         $items = [];
 
         foreach ($this->all() as $file) {
-            $items[] = $this->item($file, $usage->isUsed($file));
+            $items[] = $this->item($file, $usage->state($file));
         }
 
         return [
@@ -213,7 +213,7 @@ final class Files
         return $translations;
     }
 
-    private function item(File $file, bool $used): array
+    private function item(File $file, string $usage): array
     {
         $panel  = (new FileItem(file: $file, layout: 'cards'))->props();
         $parent = $file->parent();
@@ -244,7 +244,9 @@ final class Files
             'template'      => $file->template(),
             'templateTitle' => $title = Templates::title($file),
             'templateNamed' => $title === ($file->template() ?? 'default'),
-            'used'          => $used,
+            'used'          => $usage === Usage::USED,
+            // used, hidden (only in hidden blocks or fields) or unused
+            'usage'         => $usage,
             'changes'       => $this->content->changedFields($file),
             'fill'          => $this->content->fillRates($file),
             // the file's own meta data per language (multi-language sites)
@@ -294,7 +296,8 @@ final class Files
     }
 
     /**
-     * Delete files. Used files are refused — also here, not only in the UI.
+     * Delete files. Used files are refused — also here, not only in the UI;
+     * files only in hidden blocks or fields may go (the panel asks first).
      * @param list<string> $ids
      */
     public function delete(array $ids): array

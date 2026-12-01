@@ -67,6 +67,7 @@
 	'explorer.grouping.usage' => 'By usage',
 
 	'explorer.usage.used' => 'Used',
+	'explorer.usage.hidden' => 'Hidden',
 	'explorer.usage.unused' => 'Unused',
 
 	'explorer.pages.files' => '{count} files in this page',
@@ -130,6 +131,9 @@
 	'explorer.files.download.error' => 'Download failed: {error}',
 	'explorer.files.delete.confirm' => 'Do you really want to delete <strong>{filename}</strong>?',
 	'explorer.files.delete.confirmMany' => 'Do you really want to delete {count} files?',
+	'explorer.files.delete.hidden' => 'The file is used in hidden blocks or fields.',
+	'explorer.files.delete.hiddenMany' => '{count} of them are used in hidden blocks or fields.',
+	'explorer.files.delete.hiddenMany.one' => '1 of them is used in hidden blocks or fields.',
 	'explorer.files.delete.done' => '{count} file(s) deleted',
 	'explorer.files.delete.partial' => '{done} file(s) deleted, {failed} failed',
 

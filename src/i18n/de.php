@@ -67,6 +67,7 @@
 	'explorer.grouping.usage' => 'Nach Verwendung',
 
 	'explorer.usage.used' => 'Verwendet',
+	'explorer.usage.hidden' => 'Ausgeblendet',
 	'explorer.usage.unused' => 'Nicht verwendet',
 
 	'explorer.pages.files' => '{count} Dateien in dieser Seite',
@@ -130,6 +131,9 @@
 	'explorer.files.download.error' => 'Download fehlgeschlagen: {error}',
 	'explorer.files.delete.confirm' => 'Möchtest du <strong>{filename}</strong> wirklich löschen?',
 	'explorer.files.delete.confirmMany' => 'Möchtest du {count} Dateien wirklich löschen?',
+	'explorer.files.delete.hidden' => 'Die Datei wird in ausgeblendeten Blöcken oder Feldern verwendet.',
+	'explorer.files.delete.hiddenMany' => '{count} davon werden in ausgeblendeten Blöcken oder Feldern verwendet.',
+	'explorer.files.delete.hiddenMany.one' => '1 davon wird in ausgeblendeten Blöcken oder Feldern verwendet.',
 	'explorer.files.delete.done' => '{count} Datei(en) gelöscht',
 	'explorer.files.delete.partial' => '{done} Datei(en) gelöscht, {failed} fehlgeschlagen',
 
