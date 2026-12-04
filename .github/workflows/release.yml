@@ -30,9 +30,17 @@ jobs:
           cd pack && zip -qr ../kirby-explorer.zip kirby-explorer
           cd .. && unzip -l kirby-explorer.zip | tail -3
 
+      # "Latest" only for the highest version – a 1.x release (Kirby 5) after 2.0.0 must not take it
+      - name: Highest version?
+        id: latest
+        run: |
+          git fetch -q --tags
+          highest=$(git tag -l 'v*' | sort -V | tail -1)
+          echo "latest=$([ "$highest" = "${{ github.ref_name }}" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
       - name: Publish the release
         uses: softprops/action-gh-release@v2
         with:
+          make_latest: ${{ steps.latest.outputs.latest }}
           name: ${{ github.ref_name }}
           body_path: .github/RELEASE_NOTES.md
           files: kirby-explorer.zip

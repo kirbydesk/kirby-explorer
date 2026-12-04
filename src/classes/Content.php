@@ -287,6 +287,7 @@ final class Content
      */
     public function change(ModelWithContent $model, string $field, mixed $value, ?string $language): array
     {
+        Guard::update($model);
         $this->field($model, $field);
 
         $language = $this->language($language);
@@ -338,6 +339,7 @@ final class Content
     /** Throws away the unsaved changes of a file. */
     public function discard(ModelWithContent $model, ?string $language): array
     {
+        Guard::update($model);
         $language = $this->language($language);
         $changes  = $model->version('changes');
 
@@ -352,8 +354,13 @@ final class Content
     private function field(ModelWithContent $model, string $name): void
     {
         $fields = array_change_key_case($model->blueprint()->fields());
-        if (!isset($fields[strtolower($name)])) {
+        $props  = $fields[strtolower($name)] ?? null;
+        if ($props === null) {
             throw new InvalidArgumentException(message: 'Unknown field: ' . $name);
+        }
+        // what the panel does not let you edit, the API does not either
+        if (($props['disabled'] ?? false) === true || ($props['type'] ?? null) === 'hidden') {
+            throw new InvalidArgumentException(message: 'Field cannot be changed: ' . $name);
         }
     }
 

@@ -1,18 +1,18 @@
-Files that only hidden content still refers to get a usage state of their own.
+Security fix for the Kirby 5 line – please update. 1.x now also declares that it is for Kirby 5 only.
 
-### New
+### Security
 
-- **Hidden** next to used and unused: a file only referred to in hidden
-  blocks, or in fields their `when` hides right now (a block switched from
-  image to video keeps its image), no longer counts as used. The usage
-  filter, the grouping and the statistics show it as its own state
-- Such files can be deleted; the dialog says that hidden blocks or fields
-  still use them
+- The explorer's API checks permissions now: it requires access to the
+  explorer area, lists and opens only pages and files the user may read,
+  and writes or discards unsaved changes only with the update permission.
+  Before, any panel user could read every page and file through it and
+  write into other pages' changes (#1)
 
 ### Fixed
 
-- A file left behind in a hidden field showed as used and could not be
-  deleted
+- 1.x is offered for Kirby 5 only. It allowed any newer Kirby before, so
+  Composer and the plugin directory also offered it for Kirby 6, where it
+  does not run. Kirby 6 gets 2.x
 
 ### Installation
 
@@ -20,7 +20,7 @@ Files that only hidden content still refers to get a usage state of their own.
 
 Or download the zip below and unpack it into `site/plugins`.
 
-Requires Kirby 5.1 and PHP 8.2+.
+Requires Kirby 5.1+ and PHP 8.2+. For Kirby 6, use 2.x – Composer picks the right one.
 
 ### Free, with one activation per domain
 

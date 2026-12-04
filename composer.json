@@ -36,7 +36,7 @@
   "require": {
     "php": ">=8.2",
     "ext-sodium": "*",
-    "getkirby/cms": ">=5.1",
+    "getkirby/cms": "^5.1",
     "getkirby/composer-installer": "^1.2"
   }
 }

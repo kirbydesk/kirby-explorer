@@ -8,7 +8,9 @@
 A Finder-like overview of **files and pages** of a Kirby project, as its own
 panel area.
 
-Requires **Kirby 5.1** and **PHP 8.2+**.
+Requires **Kirby 5.1+** and **PHP 8.2+**.
+
+> This is the Kirby 5 version (1.x). For Kirby 6, use [2.x](https://github.com/kirbydesk/kirby-explorer).
 
 ## Main Features
 
@@ -71,7 +73,7 @@ https://github.com/user-attachments/assets/793da439-325f-4995-9711-2b2aa37a3109
 Download the plugin and put it into `site/plugins/kirby-explorer`, or:
 
 ```bash
-git clone https://github.com/kirbydesk/kirby-explorer.git site/plugins/kirby-explorer
+git clone -b 1.x https://github.com/kirbydesk/kirby-explorer.git site/plugins/kirby-explorer
 ```
 
 ```bash

@@ -29,6 +29,7 @@ final class Pages
         $items = [];
 
         foreach ($this->kirby->site()->index(true) as $page) {
+            if (Guard::canRead($page) === false) continue;
             $items[] = $this->item($page);
         }
 
@@ -50,6 +51,7 @@ final class Pages
 
         $count = 0;
         foreach ($this->kirby->site()->index(true) as $page) {
+            if (Guard::canRead($page) === false) continue;
             // a changes version without real differences does not count
             if ($page->version('changes')->exists($language) === true
                 && $this->content->countChanges($page, $language) > 0) {
@@ -145,9 +147,12 @@ final class Pages
     {
         // findPageOrDraft only walks drafts at the top level – the index
         // (drafts included) is what the list itself is built from
-        return $this->kirby->site()->findPageOrDraft($id)
+        $page = $this->kirby->site()->findPageOrDraft($id)
             ?? $this->kirby->site()->index(true)->find($id)
             ?? throw new NotFoundException(message: 'Page not found: ' . $id);
+
+        Guard::read($page);
+        return $page;
     }
 
     /** The page's ancestors, from the top down, each with its panel link */
