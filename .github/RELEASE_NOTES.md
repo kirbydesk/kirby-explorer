@@ -1,27 +1,11 @@
-The Explorer for Kirby 6. Requires Kirby 6 – for Kirby 5, stay on 1.x.
+Fixes 2.0.0, which did not load in Kirby 6.
 
-### Security
+### Fixed
 
-- The explorer's API checks permissions now: it requires access to the
-  explorer area, lists and opens only pages and files the user may read,
-  and writes or discards unsaved changes only with the update permission.
-  Before, any panel user could read every page and file through it and
-  write into other pages' changes (#1)
-
-### Changed
-
-- Built for Kirby 6 and its new panel (Vue 3)
-- Requires PHP 8.3+, like Kirby 6
-
-### Fixed for Kirby 6
-
-- Fields in the edit view show their values again, and saving one field
-  keeps the others
-- Lists, cards and the delete dialogs render their badges, counters and
-  names correctly
-- The list keeps its head menu in place, also on narrow screens, and shows
-  the title column on phones
-- The toolbar has its background again
+- 2.0.0 was built for the old panel (Vue 2) by mistake – the explorer area
+  stayed empty in Kirby 6. 2.0.1 is built for Kirby 6
+- The release build uses the bundler version of the project, so this
+  cannot happen again
 
 ### Installation
 
