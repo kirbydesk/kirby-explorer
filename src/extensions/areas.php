@@ -20,7 +20,7 @@ return function () use ($tabs) {
         // switching tabs is not a new visit: only count what comes from
         // outside the explorer
         $activation = new Activation(kirby());
-        $remind = str_starts_with(Panel::referrer(), '/explorer')
+        $remind = str_starts_with(kirby()->panel()->referrer(), '/explorer')
             ? false
             : $activation->visit();
 

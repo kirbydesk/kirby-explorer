@@ -3,12 +3,17 @@
 [![Version](https://img.shields.io/packagist/v/kirbydesk/kirby-explorer?label=version)](https://github.com/kirbydesk/kirby-explorer/releases)
 [![Composer installs](https://img.shields.io/packagist/dt/kirbydesk/kirby-explorer?label=composer%20installs)](https://packagist.org/packages/kirbydesk/kirby-explorer/stats)
 [![Zip downloads](https://img.shields.io/github/downloads/kirbydesk/kirby-explorer/total?label=zip%20downloads)](https://github.com/kirbydesk/kirby-explorer/releases)
-[![Kirby](https://img.shields.io/badge/Kirby-5.1%2B-f0c674)](https://getkirby.com)
+[![Kirby](https://img.shields.io/badge/Kirby-6-f0c674)](https://getkirby.com)
 
 A Finder-like overview of **files and pages** of a Kirby project, as its own
 panel area.
 
-Requires **Kirby 5.1** and **PHP 8.2+**.
+Requires **Kirby 6** and **PHP 8.3+**.
+
+| Kirby | Explorer |
+| --- | --- |
+| 6 | 2.x |
+| 5.1+ | 1.x |
 
 ## Main Features
 
@@ -68,15 +73,15 @@ https://github.com/user-attachments/assets/793da439-325f-4995-9711-2b2aa37a3109
 
 ## Installation
 
-Download the plugin and put it into `site/plugins/kirby-explorer`, or:
-
-```bash
-git clone https://github.com/kirbydesk/kirby-explorer.git site/plugins/kirby-explorer
-```
-
 ```bash
 composer require kirbydesk/kirby-explorer
 ```
+
+Composer picks the version that matches your Kirby version.
+
+Without Composer, download the release for your Kirby version from the
+[releases](https://github.com/kirbydesk/kirby-explorer/releases) – 2.x for
+Kirby 6, 1.x for Kirby 5 – and put it into `site/plugins/kirby-explorer`.
 
 The plugin ships built assets (`index.js`, `index.css`); no build step is
 needed to use it.

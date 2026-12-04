@@ -121,9 +121,14 @@ final class Files
     /** @return iterable<File> */
     private function all(): iterable
     {
-        yield from $this->kirby->site()->files();
+        // only what the user may see – lists, counts, duplicates
+        foreach ($this->kirby->site()->files() as $file) {
+            if (Guard::canRead($file)) yield $file;
+        }
         foreach ($this->kirby->site()->index(true) as $page) {
-            yield from $page->files();
+            foreach ($page->files() as $file) {
+                if (Guard::canRead($file)) yield $file;
+            }
         }
     }
 
@@ -414,6 +419,7 @@ final class Files
         if ($file === null) {
             throw new NotFoundException(message: 'File not found: ' . $id);
         }
+        Guard::read($file);
         return $file;
     }
 }

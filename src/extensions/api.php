@@ -3,6 +3,7 @@
 use Kirby\Http\Response;
 use Kirbydesk\Explorer\Activation;
 use Kirbydesk\Explorer\Files;
+use Kirbydesk\Explorer\Guard;
 use Kirbydesk\Explorer\Pages;
 use Kirbydesk\Explorer\Preferences;
 
@@ -16,8 +17,7 @@ $files = fn () => new Files(kirby());
 $pages = fn () => new Pages(kirby());
 $ids   = fn () => array_values(array_filter((array) kirby()->request()->get('ids'), 'is_string'));
 
-return [
-    'routes' => [
+$routes = [
         [
             'pattern' => 'explorer/preferences/(:any)',
             'method'  => 'GET',
@@ -149,5 +149,17 @@ return [
                 return Response::download($zip['path'], $zip['filename']);
             },
         ],
-    ],
+];
+
+// Every route needs access to the explorer area (Kirby's API alone only
+// requires a panel user) – the classes check each page and file on top
+return [
+    'routes' => array_map(function (array $route): array {
+        $action = $route['action'];
+        $route['action'] = function (...$args) use ($action) {
+            Guard::area(kirby());
+            return $action->call($this, ...$args);
+        };
+        return $route;
+    }, $routes),
 ];

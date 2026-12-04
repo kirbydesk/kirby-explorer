@@ -40,6 +40,25 @@ final class Content
         'checkboxes', 'multiselect', 'tags', 'date', 'time', 'color', 'range',
     ];
 
+    /**
+     * Kirby 6: a field's toArray() no longer carries its value – it comes from
+     * toFormValue() (what the panel shows). Kirby 5: still in the props.
+     */
+    private static function value(object $field): mixed
+    {
+        if (method_exists($field, 'toFormValue')) {
+            return $field->hasValue() ? $field->toFormValue() : null;
+        }
+
+        return $field->toArray()['value'] ?? null;
+    }
+
+    /** The field's props, with its value as before */
+    private static function props(object $field): array
+    {
+        return ['value' => self::value($field)] + $field->toArray();
+    }
+
     public function __construct(private readonly App $kirby)
     {
     }
@@ -90,14 +109,14 @@ final class Content
 
         $published = [];
         foreach ($form->fields() as $field) {
-            $published[$field->name()] = $field->toArray()['value'] ?? null;
+            $published[$field->name()] = self::value($field);
         }
 
         $form->fill(input: $model->version('changes')->content($language)->toArray());
 
         $count = 0;
         foreach ($form->fields() as $field) {
-            $props = $field->toArray();
+            $props = self::props($field);
             $type  = $props['type'] ?? 'text';
 
             if (in_array($type, self::LAYOUT_FIELDS, true)) continue;
@@ -156,7 +175,7 @@ final class Content
         $names     = [];
 
         foreach (Form::for($model, language: $code)->fields() as $field) {
-            $props = $field->toArray();
+            $props = self::props($field);
             $type  = $props['type'] ?? 'text';
 
             if (in_array($type, self::LAYOUT_FIELDS, true)) continue;
@@ -198,7 +217,7 @@ final class Content
         if ($this->kirby->multilang() === true) {
             $default = $this->kirby->defaultLanguage()->code();
             foreach (Form::for($model, language: $default)->fields() as $field) {
-                $fallback[$field->name()] = $field->toArray()['value'] ?? null;
+                $fallback[$field->name()] = self::value($field);
             }
         }
 
@@ -210,7 +229,7 @@ final class Content
             // published values first, unsaved changes win afterwards
             $latest = [];
             foreach ($form->fields() as $field) {
-                $latest[$field->name()] = $field->toArray()['value'] ?? null;
+                $latest[$field->name()] = self::value($field);
             }
 
             if ($hasChanges === true) {
@@ -223,7 +242,7 @@ final class Content
             $published = [];
 
             foreach ($form->fields() as $field) {
-                $props = $field->toArray();
+                $props = self::props($field);
                 $type  = $props['type'] ?? 'text';
                 $name  = $props['name'];
 
@@ -287,6 +306,7 @@ final class Content
      */
     public function change(ModelWithContent $model, string $field, mixed $value, ?string $language): array
     {
+        Guard::update($model);
         $this->field($model, $field);
 
         $language = $this->language($language);
@@ -302,7 +322,7 @@ final class Content
             $display = [];
             // careful: $field is the name of the field being saved
             foreach ($form->fields() as $formField) {
-                $display[$formField->name()] = $formField->toArray()['value'] ?? null;
+                $display[$formField->name()] = self::value($formField);
             }
 
             $form->fill(input: $display);
@@ -338,6 +358,7 @@ final class Content
     /** Throws away the unsaved changes of a file. */
     public function discard(ModelWithContent $model, ?string $language): array
     {
+        Guard::update($model);
         $language = $this->language($language);
         $changes  = $model->version('changes');
 
@@ -352,8 +373,13 @@ final class Content
     private function field(ModelWithContent $model, string $name): void
     {
         $fields = array_change_key_case($model->blueprint()->fields());
-        if (!isset($fields[strtolower($name)])) {
+        $props  = $fields[strtolower($name)] ?? null;
+        if ($props === null) {
             throw new InvalidArgumentException(message: 'Unknown field: ' . $name);
+        }
+        // what the panel does not let you edit, the API does not either
+        if (($props['disabled'] ?? false) === true || ($props['type'] ?? null) === 'hidden') {
+            throw new InvalidArgumentException(message: 'Field cannot be changed: ' . $name);
         }
     }
 

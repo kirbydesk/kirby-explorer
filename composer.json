@@ -6,7 +6,7 @@
     "kirby",
     "kirby-plugin",
     "kirby-cms",
-    "kirby5",
+    "kirby6",
     "panel",
     "panel-area",
     "files",
@@ -34,9 +34,9 @@
     "installer-name": "kirby-explorer"
   },
   "require": {
-    "php": ">=8.2",
+    "php": ">=8.3",
     "ext-sodium": "*",
-    "getkirby/cms": ">=5.1",
+    "getkirby/cms": "^6.0",
     "getkirby/composer-installer": "^1.2"
   }
 }
