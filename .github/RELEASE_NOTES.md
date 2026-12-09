@@ -1,11 +1,9 @@
-Fixes 2.0.0, which did not load in Kirby 6.
-
 ### Fixed
 
-- 2.0.0 was built for the old panel (Vue 2) by mistake – the explorer area
-  stayed empty in Kirby 6. 2.0.1 is built for Kirby 6
-- The release build uses the bundler version of the project, so this
-  cannot happen again
+- Files used only by other files – a video's poster, subtitles or chapters,
+  a PDF's cover – showed as unused. They now take on the state of the file
+  that uses them: the poster of a used video is used, that of an unused
+  video unused. Files that only reference each other count as unused.
 
 ### Installation
 
