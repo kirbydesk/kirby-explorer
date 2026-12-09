@@ -127,4 +127,4 @@ Kirby::plugin('kirbydesk/kirby-explorer', [
             },
         ],
     ],
-], version: '1.1.1', license: $license);
+], version: '1.1.2', license: $license);

@@ -21,6 +21,12 @@ use Kirby\Cms\ModelWithContent;
  * Where it is referenced decides how: in what the panel shows, it is
  * used; only in hidden blocks or in fields hidden by their `when` (a
  * block switched from image to video keeps the image), it is hidden.
+ *
+ * Files can reference files too – a video its poster or subtitles, a
+ * PDF its cover (files fields in file blueprints). Such a file takes on
+ * the state of the file that references it: the poster of a used video
+ * is used, that of an unused one unused. Rings (A references B, B
+ * references A) keep nothing alive.
  */
 final class Usage
 {
@@ -40,20 +46,83 @@ final class Usage
     /** @var array<string, Fieldsets|null> the fieldsets of a blocks or layout field, by its definition */
     private array $fieldsets = [];
 
+    /**
+     * References from the content of files, by what they reference: per
+     * part, the uuid, the full id or (per parent) the filename → the ids
+     * of the referencing files
+     * @var array<string, array<string, array<string, true>>>
+     */
+    private array $fileUuids = ['visible' => [], 'hidden' => []];
+    private array $fileTokens = ['visible' => [], 'hidden' => []];
+    /** @var array<string, array<string, array<string, array<string, true>>>> */
+    private array $fileLocal = ['visible' => [], 'hidden' => []];
+
+    /** @var array<string, File> the referencing files by id */
+    private array $referrers = [];
+
+    /** @var array<string, string> the state per file id, once known */
+    private array $states = [];
+
     public function __construct(private readonly App $kirby)
     {
         $this->scan($kirby->site());
+        $this->scanFiles($kirby->site());
         foreach ($kirby->site()->index(true) as $page) {
             $this->scan($page);
+            $this->scanFiles($page);
         }
     }
 
     /** used, hidden (only in what the panel hides) or unused */
     public function state(File $file): string
     {
-        if ($this->found($file, 'visible')) return self::USED;
-        if ($this->found($file, 'hidden')) return self::HIDDEN;
-        return self::UNUSED;
+        return $this->resolve($file, []);
+    }
+
+    /**
+     * Its own state from the site's and pages' content, else the best one
+     * of the files that reference it (from what their panel hides: at most
+     * hidden). `$seen`: the files on the way, so a ring ends unused
+     */
+    private function resolve(File $file, array $seen): string
+    {
+        $id = $file->id();
+        if (isset($this->states[$id])) return $this->states[$id];
+
+        if ($this->found($file, 'visible')) return $this->states[$id] = self::USED;
+        $state = $this->found($file, 'hidden') ? self::HIDDEN : self::UNUSED;
+
+        $seen[$id] = true;
+        foreach (['visible', 'hidden'] as $part) {
+            foreach ($this->referrersOf($file, $part) as $referrerId) {
+                if (isset($seen[$referrerId]) || !isset($this->referrers[$referrerId])) continue;
+                $theirs = $this->resolve($this->referrers[$referrerId], $seen);
+                if ($part === 'hidden' && $theirs === self::USED) $theirs = self::HIDDEN;
+                if ($theirs === self::USED) {
+                    $state = self::USED;
+                    break 2;
+                }
+                if ($theirs === self::HIDDEN) $state = self::HIDDEN;
+            }
+        }
+
+        // (a state reached inside a ring may depend on the way in – only
+        // keep what doesn't)
+        if (count($seen) === 1 || $state === self::USED) $this->states[$id] = $state;
+        return $state;
+    }
+
+    /** @return list<string> the ids of the files whose content references this file */
+    private function referrersOf(File $file, string $part): array
+    {
+        $ids = [];
+        $uuid = $file->uuid()?->id();
+        if ($uuid !== null) $ids += $this->fileUuids[$part][strtolower($uuid)] ?? [];
+        $ids += $this->fileTokens[$part][strtolower($file->id())] ?? [];
+        $parentId = $file->parent() instanceof \Kirby\Cms\Site ? '' : (string) $file->parent()?->id();
+        $ids += $this->fileLocal[$part][$parentId][strtolower($file->filename())] ?? [];
+        unset($ids[$file->id()]);
+        return array_keys($ids);
     }
 
     public function isUsed(File $file): bool
@@ -72,10 +141,45 @@ final class Usage
         return isset($this->local[$part][$parentId][strtolower($file->filename())]);
     }
 
+    /** The content of a model's files: who references what, kept per file */
+    private function scanFiles(ModelWithContent $model): void
+    {
+        $parentId = $model instanceof \Kirby\Cms\Site ? '' : $model->id();
+
+        foreach ($model->files() as $file) {
+            $parts = $this->parts($file);
+            if (trim($parts['visible'] . $parts['hidden']) === '') continue;
+            $this->referrers[$file->id()] = $file;
+            foreach ($parts as $part => $raw) {
+                foreach ($this->references($raw) as [$kind, $value]) {
+                    match ($kind) {
+                        'uuid'  => $this->fileUuids[$part][$value][$file->id()] = true,
+                        'token' => (function () use ($part, $value, $parentId, $file) {
+                            $this->fileTokens[$part][$value][$file->id()] = true;
+                            $this->fileLocal[$part][$parentId][$value][$file->id()] = true;
+                        })(),
+                    };
+                }
+            }
+        }
+    }
+
     private function scan(ModelWithContent $model): void
     {
         $id = $model instanceof \Kirby\Cms\Site ? '' : $model->id();
 
+        foreach ($this->parts($model) as $part => $raw) {
+            $this->collect($part, $id, $raw);
+        }
+    }
+
+    /**
+     * A model's content in all languages, split into what the panel shows
+     * and what it hides
+     * @return array{visible: string, hidden: string}
+     */
+    private function parts(ModelWithContent $model): array
+    {
         try {
             $fields = $this->lower($model->blueprint()->fields());
         } catch (\Throwable) {
@@ -93,9 +197,7 @@ final class Usage
             $this->split($content, $fields, $model, $parts, false);
         }
 
-        foreach ($parts as $part => $raw) {
-            $this->collect($part, $id, $raw);
-        }
+        return $parts;
     }
 
     /**
@@ -219,21 +321,36 @@ final class Usage
     /** Collects the references of one part of a model's content */
     private function collect(string $part, string $id, string $raw): void
     {
-        // nested blocks/layouts are JSON strings inside JSON: unescape once more
-        $raw = stripslashes($raw);
-
-        if (preg_match_all('!file://([a-z0-9]+)!i', $raw, $m)) {
-            foreach ($m[1] as $uuid) $this->uuids[$part][strtolower($uuid)] = true;
-        }
-
-        // file-like tokens: path segments ending in an extension
-        if (preg_match_all('![\w\-./@]+\.[a-z0-9]{2,5}\b!i', $raw, $m)) {
-            foreach ($m[0] as $token) {
-                $token = strtolower(ltrim($token, './'));
-                $this->tokens[$part][$token]      = true;
-                $this->local[$part][$id][$token] = true;
+        foreach ($this->references($raw) as [$kind, $value]) {
+            if ($kind === 'uuid') {
+                $this->uuids[$part][$value] = true;
+            } else {
+                $this->tokens[$part][$value]      = true;
+                $this->local[$part][$id][$value] = true;
             }
         }
+    }
+
+    /**
+     * The references in a piece of content: file UUIDs and file-like
+     * tokens (path segments ending in an extension), lower-cased
+     * @return list<array{0: 'uuid'|'token', 1: string}>
+     */
+    private function references(string $raw): array
+    {
+        // nested blocks/layouts are JSON strings inside JSON: unescape once more
+        $raw = stripslashes($raw);
+        $out = [];
+
+        if (preg_match_all('!file://([a-z0-9]+)!i', $raw, $m)) {
+            foreach ($m[1] as $uuid) $out[] = ['uuid', strtolower($uuid)];
+        }
+
+        if (preg_match_all('![\w\-./@]+\.[a-z0-9]{2,5}\b!i', $raw, $m)) {
+            foreach ($m[0] as $token) $out[] = ['token', strtolower(ltrim($token, './'))];
+        }
+
+        return $out;
     }
 
     /** @return array<string, array> the fields by lower-cased name */
